@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --fundo: #fff8fa;
+  --cartao: #ffffff;
+  --texto: #24142b;
+  --texto-suave: #6a5870;
+  --borda: #f0dde8;
+  --primaria: #9c1f7a;
+  --sobre-primaria: #ffffff;
+  --suave: #fbe6f2;
+  --aviso: #5c3d00;
+  --aviso-fundo: #ffefb0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --fundo: #130a1a;
+    --cartao: #251730;
+    --texto: #f8ecf5;
+    --texto-suave: #c3abc6;
+    --borda: #3f2a4b;
+    --primaria: #ff8fc8;
+    --sobre-primaria: #2a0a20;
+    --suave: #3d1c38;
+    --aviso: #ffd66b;
+    --aviso-fundo: #3a2c06;
   }
 }
 
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-cartao: var(--cartao);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-primaria: var(--primaria);
+  --color-sobre-primaria: var(--sobre-primaria);
+  --color-suave: var(--suave);
+  --color-aviso: var(--aviso);
+  --color-aviso-fundo: var(--aviso-fundo);
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
 }
