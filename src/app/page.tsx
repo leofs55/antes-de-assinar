@@ -1,69 +1,65 @@
-import Image from "next/image";
+import Link from "next/link";
+import { BotaoLink } from "@/components/ui/botao";
+import { Card } from "@/components/ui/card";
+import { Selo } from "@/components/ui/selo";
+import { formatarNota } from "@/components/ui/nota";
+import { rankingBairros, ultimosRelatos } from "@/features/imoveis/consultas";
 
-export default function Home() {
+export default async function Home() {
+  const [ranking, relatos] = await Promise.all([rankingBairros(5), ultimosRelatos(3)]);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="space-y-10">
+      <section className="space-y-4 text-center">
+        <h1 className="text-3xl font-bold">Antes de assinar, pergunte a quem já morou.</h1>
+        <p className="text-texto-suave">Avaliações de imóveis feitas por inquilinos, para quem vai alugar.</p>
+        <form action="/imoveis" role="search" className="mx-auto flex max-w-xl gap-2">
+          <label htmlFor="q" className="sr-only">Buscar imóvel, bairro ou cidade</label>
+          <input id="q" name="q" placeholder="Prédio, bairro ou cidade" className="min-h-11 flex-1 rounded-lg border border-borda bg-cartao px-3" />
+          <button className="min-h-11 rounded-lg bg-primaria px-4 font-semibold text-sobre-primaria">Buscar</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="como" className="grid gap-4 sm:grid-cols-3">
+        <h2 id="como" className="sr-only">Como funciona</h2>
+        {["Busque o imóvel", "Leia os relatos de quem morou", "Visite com o checklist na mão"].map((t, n) => (
+          <Card key={t}><p className="text-2xl font-bold text-primaria">{n + 1}</p><p>{t}</p></Card>
+        ))}
+      </section>
+
+      <section aria-labelledby="rank" className="space-y-3">
+        <h2 id="rank" className="text-xl font-bold">Bairros mais bem avaliados</h2>
+        {ranking.length === 0 ? (
+          <p className="text-texto-suave">Ainda não há bairros com avaliações verificadas.</p>
+        ) : (
+          <ol className="space-y-2">
+            {ranking.map((b) => (
+              <li key={`${b.uf}${b.cidadeSlug}${b.slug}`}>
+                <Link className="underline" href={`/bairros/${b.uf.toLowerCase()}/${b.cidadeSlug}/${b.slug}`}>{b.nome}, {b.cidade}/{b.uf}</Link>
+                {" "}· ★ {formatarNota(b.oficial)}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section aria-labelledby="rec" className="space-y-3">
+        <h2 id="rec" className="text-xl font-bold">Relatos recentes</h2>
+        {relatos.length === 0 ? (
+          <p className="text-texto-suave">Nenhum relato ainda. Seja a primeira pessoa a contar como foi.</p>
+        ) : (
+          relatos.map((r) => (
+            <Card key={r.slug + r.relato}>
+              <p>“{r.relato}”</p>
+              <p className="mt-2 flex items-center gap-2 text-sm text-texto-suave">
+                <Link className="underline" href={`/imoveis/${r.slug}`}>{r.nome}</Link> · {r.bairro}, {r.cidade}
+                {r.verificacao === "aprovada" ? <Selo tipo="verificado" /> : <Selo tipo="sem_verificacao" />}
+              </p>
+            </Card>
+          ))
+        )}
+      </section>
+
+      <section className="text-center"><BotaoLink href="/avaliar">Avaliar onde morei</BotaoLink></section>
     </div>
   );
 }
